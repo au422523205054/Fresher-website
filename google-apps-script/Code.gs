@@ -3,12 +3,15 @@
  * Google Apps Script Backend for Registration → Google Sheets
  *
  * Enforces:
- * - Required field validation (Student Name, Batch Name, Mobile Number, Email Address, Events, Food Preference)
+ * - Required field validation (Student Name, Batch Name, Events, Food Preference)
  * - Allowed Batch Name values only: AMIZTHA SANJEEVIGAL | TAMIL UYIR SIMIZHGAL
  * - Valid event names: Dance, Singing, Games, Other Activities
  * - Strict 1 to 2 events maximum per student (never > 2)
  * - Valid Food Preference: Veg | Non-Veg
- * - Duplicate prevention by normalized Email or Mobile Number
+ * - New 7-column structure (A:G):
+ *   Timestamp | Registration ID | Student Name | Batch Name | Selected Events | Event Count | Food Preference
+ * - Safe, idempotent migration if historical columns (e.g. Mobile Number, Email Address) exist:
+ *   preserves all existing rows and historical values in columns H+ without deletion or misalignment.
  * - Thread-safe writes via LockService
  */
 
@@ -23,8 +26,6 @@ const HEADERS = [
   'Registration ID',
   'Student Name',
   'Batch Name',
-  'Mobile Number',
-  'Email Address',
   'Selected Events',
   'Event Count',
   'Food Preference',
@@ -36,17 +37,90 @@ function jsonResponse(payload) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function getOrCreateSheet() {
+function normalizeHeader(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+function headersAlreadyAligned(existingHeaders) {
+  if (existingHeaders.length < HEADERS.length) return false;
+  for (var i = 0; i < HEADERS.length; i++) {
+    if (normalizeHeader(existingHeaders[i]) !== normalizeHeader(HEADERS[i])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function getOrCreateAlignedSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
   }
-  if (sheet.getLastRow() === 0) {
+
+  const lastRow = sheet.getLastRow();
+  if (lastRow === 0) {
     sheet.appendRow(HEADERS);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
+    return sheet;
   }
+
+  const lastCol = Math.max(sheet.getLastColumn(), HEADERS.length);
+  const existingHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+
+  if (headersAlreadyAligned(existingHeaders)) {
+    return sheet;
+  }
+
+  // Safely align legacy headers & rows without deleting records or losing historical values
+  const allValues = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+  const headerIndexMap = {};
+  const legacyColumns = [];
+
+  for (var c = 0; c < existingHeaders.length; c++) {
+    var rawHeader = String(existingHeaders[c] || '').trim();
+    var norm = normalizeHeader(rawHeader);
+    if (!norm) continue;
+
+    if (norm === 'batch') {
+      headerIndexMap['batch name'] = c;
+    } else if (!(norm in headerIndexMap)) {
+      headerIndexMap[norm] = c;
+    }
+
+    var isCoreTarget = HEADERS.some(function (h) {
+      return normalizeHeader(h) === norm || (norm === 'batch' && normalizeHeader(h) === 'batch name');
+    });
+
+    if (!isCoreTarget) {
+      legacyColumns.push({ header: rawHeader, index: c });
+    }
+  }
+
+  const finalHeaders = HEADERS.concat(
+    legacyColumns.map(function (col) {
+      return col.header;
+    })
+  );
+
+  const migratedRows = [finalHeaders];
+  for (var r = 1; r < allValues.length; r++) {
+    var row = allValues[r];
+    var alignedRow = HEADERS.map(function (h) {
+      var idx = headerIndexMap[normalizeHeader(h)];
+      return idx !== undefined ? row[idx] : '';
+    });
+    for (var l = 0; l < legacyColumns.length; l++) {
+      alignedRow.push(row[legacyColumns[l].index]);
+    }
+    migratedRows.push(alignedRow);
+  }
+
+  sheet.getRange(1, 1, migratedRows.length, finalHeaders.length).setValues(migratedRows);
+  sheet.getRange(1, 1, 1, finalHeaders.length).setFontWeight('bold');
+  sheet.setFrozenRows(1);
+
   return sheet;
 }
 
@@ -57,6 +131,7 @@ function doGet() {
     allowedBatchNames: ALLOWED_BATCH_NAMES,
     maxEventsAllowed: MAX_EVENTS,
     allowedEvents: ALLOWED_EVENTS,
+    columns: HEADERS,
   });
 }
 
@@ -78,8 +153,6 @@ function doPost(e) {
 
     const studentName = String(data.studentName || '').trim();
     const batch = String(data.batch || '').trim();
-    const mobile = String(data.mobile || '').replace(/\D/g, '');
-    const email = String(data.email || '').trim().toLowerCase();
     const foodPreference = String(data.foodPreference || '').trim();
     const rawEvents = Array.isArray(data.events) ? data.events : [];
 
@@ -102,12 +175,6 @@ function doPost(e) {
         error: 'Please select a valid Batch Name.',
       });
     }
-    if (!/^\d{10}$/.test(mobile)) {
-      return jsonResponse({ ok: false, error: 'Please enter a valid 10-digit Mobile Number.' });
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return jsonResponse({ ok: false, error: 'Please enter a valid Email Address.' });
-    }
     if (uniqueEvents.length < 1) {
       return jsonResponse({ ok: false, error: 'Please select at least 1 event.' });
     }
@@ -127,25 +194,7 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: 'Food Preference must be Veg or Non-Veg.' });
     }
 
-    const sheet = getOrCreateSheet();
-    const lastRow = sheet.getLastRow();
-
-    // Server-side duplicate registration check (Mobile is col 5, Email is col 6)
-    if (lastRow > 1) {
-      const existingRows = sheet.getRange(2, 5, lastRow - 1, 2).getValues();
-      for (var i = 0; i < existingRows.length; i++) {
-        var existingMobile = String(existingRows[i][0] || '').replace(/\D/g, '');
-        var existingEmail = String(existingRows[i][1] || '').trim().toLowerCase();
-        if (existingMobile === mobile || existingEmail === email) {
-          return jsonResponse({
-            ok: false,
-            code: 'DUPLICATE_REGISTRATION',
-            error: 'A registration with this mobile number or email address already exists.',
-          });
-        }
-      }
-    }
-
+    const sheet = getOrCreateAlignedSheet();
     const timestamp = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss');
     const registrationId = 'AS26-' + Utilities.getUuid().slice(0, 6).toUpperCase();
 
@@ -154,8 +203,6 @@ function doPost(e) {
       registrationId,
       studentName,
       batch,
-      mobile,
-      email,
       uniqueEvents.join(', '),
       uniqueEvents.length,
       foodPreference,
@@ -167,6 +214,7 @@ function doPost(e) {
       timestamp: timestamp,
       batch: batch,
       events: uniqueEvents,
+      foodPreference: foodPreference,
       message: 'Registration saved successfully to Google Sheets.',
     });
   } catch (err) {

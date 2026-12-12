@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     allowedHosts: [
-      'jimmy-passport-existence-graham.trycloudflare.com'
+      'gathering-commit-dip-barbie.trycloudflare.com '
     ]
   }
 });

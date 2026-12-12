@@ -2,40 +2,31 @@
 
 This project saves Freshers Day 2026 registrations directly from the React website into Google Sheets via a deployed Google Apps Script Web App.
 
-## 1. Create the Google Sheet
-1. Open [Google Sheets](https://sheets.google.com) and create a new blank spreadsheet (for example: `Amizhtha Sanjeevigal - Freshers Day 2026 Registrations`).
-2. You do **not** need to add headers manually — `Code.gs` automatically creates a `Registrations` tab and populates the header row on the first submission.
+## 1. Create or Open the Google Sheet
+1. Open [Google Sheets](https://sheets.google.com) (using your existing Freshers Day 2026 spreadsheet or a new spreadsheet).
+2. `Code.gs` writes new registrations into the `Registrations` tab using this 7-column structure (`A:G`):
+   - `A`: `Timestamp`
+   - `B`: `Registration ID`
+   - `C`: `Student Name`
+   - `D`: `Batch Name`
+   - `E`: `Selected Events`
+   - `F`: `Event Count`
+   - `G`: `Food Preference`
+3. If your existing `Registrations` tab already has historical rows with `Mobile Number` and `Email Address`, `Code.gs` automatically aligns columns `A:G` for new registrations while preserving all historical rows and their `Mobile Number` / `Email Address` values in trailing columns `H:I` without deleting or overwriting any historical data.
 
-## 2. Add the Apps Script Code
+## 2. Update the Apps Script Code
 1. In your Google Sheet, click **Extensions → Apps Script**.
-2. Delete any default `myFunction` code inside `Code.gs`.
-3. Copy the entire contents of `google-apps-script/Code.gs` from this repository and paste it into the Apps Script editor.
-4. Click **Save** (or press `Ctrl + S`).
+2. Replace the contents of `Code.gs` with `google-apps-script/Code.gs` from this repository.
+3. Click **Save** (`Ctrl + S`).
 
 ## 3. Deploy as a Web App
-1. Click **Deploy → New deployment**.
-2. Click the gear icon next to **Select type** and choose **Web app**.
-3. Configure:
-   - **Description**: `Freshers Day 2026 Registration API`
-   - **Execute as**: `Me`
-   - **Who has access**: `Anyone`
-4. Click **Deploy** and authorize the script permissions when prompted.
-5. Copy the generated **Web App URL** (it ends with `/exec`).
+1. Click **Deploy → New deployment** (or **Manage deployments → Edit → New version**).
+2. Choose **Web app** (`Execute as: Me`, `Who has access: Anyone`).
+3. Click **Deploy** and authorize permissions if prompted.
+4. Copy the `/exec` **Web App URL** into `.env.local` (or `.env`) as `VITE_GOOGLE_APPS_SCRIPT_URL=...`.
 
-## 4. Connect the React Website
-1. Create a `.env` file in the project root (`d:\charu\.env`) based on `.env.example`:
-   ```env
-   VITE_GOOGLE_APPS_SCRIPT_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
-   ```
-2. Restart the dev server (`npm run dev`) or rebuild (`npm run build`) so Vite picks up the environment variable.
-
-## 5. Batch Name Validation
-Registration accepts strictly these two **Batch Name** options on both the React frontend (`src/config/registrationConfig.ts`) and the Google Apps Script backend (`google-apps-script/Code.gs`):
-- `AMIZTHA SANJEEVIGAL`
-- `TAMIL UYIR SIMIZHGAL`
-
-## 6. Test the End-to-End Integration
-1. Open the website and submit a test registration with 1 or 2 events and a valid **Batch Name**.
-2. Verify a new row appears inside the `Registrations` sheet tab with a generated `AS26-XXXXXX` Registration ID and the selected `Batch Name`.
-3. Try submitting the same mobile number or email again — the backend will reject it with `DUPLICATE_REGISTRATION`.
-4. Any request with more than 2 events or an invalid Batch Name is rejected on both the frontend and Apps Script backend.
+## 4. Validation Rules Enforced (Frontend + Backend)
+- **Student Name**: Required, minimum 2 characters
+- **Batch Name**: Required, strictly `AMIZTHA SANJEEVIGAL` or `TAMIL UYIR SIMIZHGAL`
+- **Selected Events**: 1 or 2 events from `Dance`, `Singing`, `Games`, `Other Activities`
+- **Food Preference**: Required, `Veg` or `Non-Veg`

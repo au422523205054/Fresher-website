@@ -31,8 +31,6 @@ interface RegistrationSectionProps {
 interface FormState {
   studentName: string;
   batch: BatchName | '';
-  mobile: string;
-  email: string;
   foodPreference: FoodPreference | '';
 }
 
@@ -41,27 +39,6 @@ interface SubmitResult {
   message: string;
   registrationId?: string;
   payloadPreview?: string;
-}
-
-const STORAGE_KEY = 'as_freshers_2026_submitted';
-
-function getSubmittedSet(): string[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function recordSubmission(mobile: string, email: string) {
-  try {
-    const existing = getSubmittedSet();
-    const updated = Array.from(new Set([...existing, mobile, email.toLowerCase()]));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-  } catch {
-    // Ignore storage quota errors
-  }
 }
 
 function isAllowedBatchName(value: string): value is BatchName {
@@ -77,8 +54,6 @@ export function RegistrationSection({
   const [form, setForm] = useState<FormState>({
     studentName: '',
     batch: '',
-    mobile: '',
-    email: '',
     foodPreference: '',
   });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -92,20 +67,12 @@ export function RegistrationSection({
     const errors: Record<string, string> = {};
     const trimmedName = form.studentName.trim();
     const normalizedBatch = form.batch.trim();
-    const normalizedMobile = form.mobile.replace(/\D/g, '');
-    const normalizedEmail = form.email.trim().toLowerCase();
 
     if (trimmedName.length < 2) {
       errors.studentName = 'Please enter your full name (at least 2 characters).';
     }
     if (!normalizedBatch || !isAllowedBatchName(normalizedBatch)) {
       errors.batch = 'Please select a valid Batch Name.';
-    }
-    if (!/^\d{10}$/.test(normalizedMobile)) {
-      errors.mobile = 'Please enter a valid 10-digit mobile number.';
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      errors.email = 'Please enter a valid email address.';
     }
     if (selectedEvents.length < 1) {
       errors.events = 'Please choose at least 1 event (maximum 2).';
@@ -129,28 +96,9 @@ export function RegistrationSection({
     const normalizedBatch = form.batch.trim();
     if (!normalizedBatch || !isAllowedBatchName(normalizedBatch)) return;
 
-    const normalizedMobile = form.mobile.replace(/\D/g, '');
-    const normalizedEmail = form.email.trim().toLowerCase();
-
-    // Client-side duplicate check
-    const alreadySubmitted = getSubmittedSet();
-    if (
-      alreadySubmitted.includes(normalizedMobile) ||
-      alreadySubmitted.includes(normalizedEmail)
-    ) {
-      setSubmitResult({
-        type: 'error',
-        message:
-          'This mobile number or email has already submitted a registration from this browser.',
-      });
-      return;
-    }
-
     const payload = {
       studentName: form.studentName.trim(),
       batch: normalizedBatch,
-      mobile: normalizedMobile,
-      email: normalizedEmail,
       events: selectedEvents.slice(0, MAX_EVENTS_ALLOWED),
       foodPreference: form.foodPreference,
     };
@@ -186,7 +134,7 @@ export function RegistrationSection({
         error?: string;
       };
 
-      if (!result.ok) {
+      if (!result.ok || !result.registrationId) {
         setSubmitResult({
           type: 'error',
           message: result.error || 'Could not save your registration. Please try again.',
@@ -194,7 +142,6 @@ export function RegistrationSection({
         return;
       }
 
-      recordSubmission(normalizedMobile, normalizedEmail);
       setSubmitResult({
         type: 'success',
         registrationId: result.registrationId,
@@ -205,8 +152,6 @@ export function RegistrationSection({
       setForm({
         studentName: '',
         batch: '',
-        mobile: '',
-        email: '',
         foodPreference: '',
       });
       onClearEvents();
@@ -348,9 +293,9 @@ export function RegistrationSection({
                 </div>
               )}
 
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-5">
                 {/* Student Name */}
-                <div className="sm:col-span-2">
+                <div>
                   <label
                     htmlFor="studentName"
                     className="block text-xs font-semibold tracking-wider text-slate-300 uppercase"
@@ -375,7 +320,7 @@ export function RegistrationSection({
                 </div>
 
                 {/* Batch Name Dropdown */}
-                <div className="sm:col-span-2">
+                <div>
                   <label
                     htmlFor="batch"
                     className="block text-xs font-semibold tracking-wider text-slate-300 uppercase"
@@ -406,59 +351,6 @@ export function RegistrationSection({
                   </select>
                   {fieldErrors.batch && (
                     <p className="mt-1 text-xs text-rose-400">{fieldErrors.batch}</p>
-                  )}
-                </div>
-
-                {/* Mobile Number */}
-                <div>
-                  <label
-                    htmlFor="mobile"
-                    className="block text-xs font-semibold tracking-wider text-slate-300 uppercase"
-                  >
-                    Mobile Number <span className="text-rose-400">*</span>
-                  </label>
-                  <input
-                    id="mobile"
-                    type="tel"
-                    inputMode="numeric"
-                    maxLength={10}
-                    required
-                    value={form.mobile}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
-                      setForm((prev) => ({ ...prev, mobile: digits }));
-                      setFieldErrors((prev) => ({ ...prev, mobile: '' }));
-                    }}
-                    placeholder="10-digit mobile number"
-                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#060a16] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-amber-400 focus:outline-none"
-                  />
-                  {fieldErrors.mobile && (
-                    <p className="mt-1 text-xs text-rose-400">{fieldErrors.mobile}</p>
-                  )}
-                </div>
-
-                {/* Email Address */}
-                <div>
-                  <label
-                    htmlFor="email"
-                    className="block text-xs font-semibold tracking-wider text-slate-300 uppercase"
-                  >
-                    Email Address <span className="text-rose-400">*</span>
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    required
-                    value={form.email}
-                    onChange={(e) => {
-                      setForm((prev) => ({ ...prev, email: e.target.value }));
-                      setFieldErrors((prev) => ({ ...prev, email: '' }));
-                    }}
-                    placeholder="you@example.com"
-                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#060a16] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-amber-400 focus:outline-none"
-                  />
-                  {fieldErrors.email && (
-                    <p className="mt-1 text-xs text-rose-400">{fieldErrors.email}</p>
                   )}
                 </div>
               </div>

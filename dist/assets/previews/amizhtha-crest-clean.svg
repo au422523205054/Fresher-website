@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" width="560" height="560" role="img" aria-label="Amizhtha Sanjeevigal Medical Crest">
+  <defs>
+    <radialGradient id="medallionBg" cx="50%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#172A5A" />
+      <stop offset="58%" stop-color="#0A132B" />
+      <stop offset="100%" stop-color="#050814" />
+    </radialGradient>
+    <linearGradient id="crestGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF6C4" />
+      <stop offset="40%" stop-color="#F4C95D" />
+      <stop offset="78%" stop-color="#D4942A" />
+      <stop offset="100%" stop-color="#9A6412" />
+    </linearGradient>
+    <linearGradient id="shieldFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#142C63" />
+      <stop offset="55%" stop-color="#0B193B" />
+      <stop offset="100%" stop-color="#060D21" />
+    </linearGradient>
+    <linearGradient id="pulseCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#E0F2FE" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+    <path id="upperArc" d="M 92 280 A 188 188 0 0 1 468 280" />
+    <filter id="emblemGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer Circular Medallion -->
+  <circle cx="280" cy="280" r="264" fill="url(#medallionBg)" stroke="url(#crestGold)" stroke-width="3.5" />
+  <circle cx="280" cy="280" r="248" fill="none" stroke="url(#crestGold)" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="4 6" />
+  <circle cx="280" cy="280" r="224" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.2" />
+
+  <circle cx="280" cy="260" r="140" fill="rgba(56,189,248,0.08)" />
+
+  <!-- Upper Organization Arc Text -->
+  <text fill="url(#crestGold)" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="25" letter-spacing="5.5">
+    <textPath href="#upperArc" startOffset="50%" text-anchor="middle">
+      AMIZHTHA SANJEEVIGAL
+    </textPath>
+  </text>
+
+  <!-- Left & Right Golden Laurel Leaves -->
+  <g fill="url(#crestGold)" opacity="0.9">
+    <path d="M 134 366 C 110 342, 102 310, 108 278 C 120 302, 128 332, 144 358 Z" />
+    <path d="M 118 330 C 96 312, 92 286, 98 258 C 108 280, 114 304, 126 324 Z" opacity="0.88" />
+    <path d="M 156 394 C 128 378, 114 352, 114 324 C 130 344, 144 368, 166 386 Z" opacity="0.85" />
+    <path d="M 426 366 C 450 342, 458 310, 452 278 C 440 302, 432 332, 416 358 Z" />
+    <path d="M 442 330 C 464 312, 468 286, 462 258 C 452 280, 446 304, 434 324 Z" opacity="0.88" />
+    <path d="M 404 394 C 432 378, 446 352, 446 324 C 430 344, 416 368, 394 386 Z" opacity="0.85" />
+  </g>
+
+  <!-- Central Medical Heraldic Shield -->
+  <g id="medical-shield">
+    <path d="M 176 154 L 384 154 L 384 268 C 384 342, 336 392, 280 418 C 224 392, 176 342, 176 268 Z"
+          fill="url(#shieldFill)" stroke="url(#crestGold)" stroke-width="3.5" stroke-linejoin="round" />
+    <path d="M 188 166 L 372 166 L 372 266 C 372 332, 330 378, 280 402 C 230 378, 188 332, 188 266 Z"
+          fill="none" stroke="rgba(244,201,93,0.3)" stroke-width="1.2" />
+
+    <path d="M 212 186 C 234 210, 206 238, 228 262 C 244 280, 220 306, 236 330"
+          fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-opacity="0.32" stroke-linecap="round" />
+    <path d="M 348 186 C 326 210, 354 238, 332 262 C 316 280, 340 306, 324 330"
+          fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-opacity="0.32" stroke-linecap="round" />
+
+    <path d="M 280 120 L 285 134 L 299 139 L 285 144 L 280 158 L 275 144 L 261 139 L 275 134 Z"
+          fill="#FFF6C4" filter="url(#emblemGlow)" />
+
+    <g transform="translate(280, 240)">
+      <line x1="0" y1="-58" x2="0" y2="74" stroke="url(#crestGold)" stroke-width="5" stroke-linecap="round" />
+      <circle cx="0" cy="-64" r="7.5" fill="url(#crestGold)" />
+      <path d="M -7 -44 C -30 -58, -64 -58, -86 -42 C -64 -32, -38 -30, -10 -30 Z" fill="url(#crestGold)" />
+      <path d="M -8 -30 C -28 -36, -52 -36, -68 -24 C -48 -18, -30 -18, -9 -20 Z" fill="url(#crestGold)" opacity="0.86" />
+      <path d="M 7 -44 C 30 -58, 64 -58, 86 -42 C 64 -32, 38 -30, 10 -30 Z" fill="url(#crestGold)" />
+      <path d="M 8 -30 C 28 -36, 52 -36, 68 -24 C 48 -18, 30 -18, 9 -20 Z" fill="url(#crestGold)" opacity="0.86" />
+      <path d="M -14 -20 C -26 -8, 22 10, -16 32 C -26 40, 16 54, 0 68"
+            fill="none" stroke="url(#crestGold)" stroke-width="4" stroke-linecap="round" />
+      <path d="M 14 -20 C 26 -8, -22 10, 16 32 C 26 40, -16 54, 0 68"
+            fill="none" stroke="url(#crestGold)" stroke-width="4" stroke-linecap="round" />
+    </g>
+
+    <path d="M 192 276 L 236 276 L 245 256 L 254 294 L 266 240 L 278 302 L 288 264 L 296 276 L 368 276"
+          fill="none" stroke="url(#pulseCyan)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#emblemGlow)" />
+
+    <g transform="translate(280, 344)">
+      <path d="M 0 6 C -26 -6, -62 -4, -84 6 L -74 18 C -48 10, -22 10, 0 20 Z"
+            fill="#F8FAFC" stroke="url(#crestGold)" stroke-width="1.8" />
+      <path d="M 0 6 C 26 -6, 62 -4, 84 6 L 74 18 C 48 10, 22 10, 0 20 Z"
+            fill="#F8FAFC" stroke="url(#crestGold)" stroke-width="1.8" />
+      <circle cx="0" cy="12" r="4" fill="url(#crestGold)" />
+    </g>
+  </g>
+
+  <!-- Clean Gala Plaque (No Batch-Year Text) -->
+  <g transform="translate(280, 444)">
+    <rect x="-132" y="-22" width="264" height="42" rx="21" fill="#060D21" stroke="url(#crestGold)" stroke-width="2.5" />
+    <text x="0" y="5" text-anchor="middle" fill="#FFF6C4" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="17" letter-spacing="3.2">
+      FRESHERS DAY 2026
+    </text>
+  </g>
+
+  <!-- Lower Crest Subtitle & Medical Crosses -->
+  <g transform="translate(280, 492)" fill="#7DD3FC">
+    <text x="0" y="0" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="600" font-size="11.5" letter-spacing="4.2">
+      FUTURE DOCTORS
+    </text>
+    <g transform="translate(-88, -4)" fill="url(#crestGold)">
+      <rect x="-2" y="-6" width="4" height="12" rx="1" />
+      <rect x="-6" y="-2" width="12" height="4" rx="1" />
+    </g>
+    <g transform="translate(88, -4)" fill="url(#crestGold)">
+      <rect x="-2" y="-6" width="4" height="12" rx="1" />
+      <rect x="-6" y="-2" width="12" height="4" rx="1" />
+    </g>
+  </g>
+</svg>

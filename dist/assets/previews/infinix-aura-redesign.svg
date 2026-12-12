@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500" role="img" aria-label="INFINIX AURA Redesigned Futuristic Infinity Logo Concept">
+  <defs>
+    <radialGradient id="cosmosBg" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#1A1642" />
+      <stop offset="55%" stop-color="#090D1F" />
+      <stop offset="100%" stop-color="#04060F" />
+    </radialGradient>
+    <linearGradient id="neonRibbon1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="48%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+    <linearGradient id="neonRibbon2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#F43F5E" />
+    </linearGradient>
+    <linearGradient id="horizonBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="transparent" />
+      <stop offset="50%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="transparent" />
+    </linearGradient>
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Circular Medallion -->
+  <circle cx="250" cy="250" r="236" fill="url(#cosmosBg)" stroke="url(#neonRibbon1)" stroke-width="3" />
+  <circle cx="250" cy="250" r="222" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+
+  <!-- Subtle Futuristic Ambient Nodes -->
+  <circle cx="110" cy="145" r="2.5" fill="#22D3EE" opacity="0.65" />
+  <circle cx="388" cy="135" r="2" fill="#E879F9" opacity="0.7" />
+  <circle cx="362" cy="252" r="2.5" fill="#38BDF8" opacity="0.5" />
+  <circle cx="138" cy="248" r="2" fill="#A855F7" opacity="0.55" />
+
+  <!-- Intertwined Futuristic Infinity + Apex A Symbol -->
+  <g transform="translate(250, 185)" filter="url(#neonGlow)">
+    <!-- Outer Infinity Loop -->
+    <path d="M -98 10 C -132 10, -132 -44, -84 -44 C -44 -44, -18 46, 0 46 C 18 46, 44 -44, 84 -44 C 132 -44, 132 10, 98 10 C 66 10, 32 -28, 0 -74 C -32 -28, -66 10, -98 10 Z"
+          fill="none" stroke="url(#neonRibbon1)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Inner Precision Trace -->
+    <path d="M -92 0 C -114 0, -114 -30, -84 -30 C -50 -30, -24 32, 0 32 C 24 32, 50 -30, 84 -30 C 114 -30, 114 0, 92 0 C 64 0, 28 -26, 0 -58 C -28 -26, -64 0, -92 0 Z"
+          fill="none" stroke="#E0F2FE" stroke-width="2" opacity="0.75" />
+  </g>
+
+  <!-- Typography -->
+  <text x="250" y="318" text-anchor="middle" fill="#F8FAFC" font-family="'Outfit', sans-serif" font-weight="800" font-size="48" letter-spacing="10">
+    INFINIX
+  </text>
+
+  <rect x="115" y="334" width="270" height="2.5" fill="url(#horizonBeam)" />
+
+  <text x="250" y="376" text-anchor="middle" fill="#BAE6FD" font-family="'Outfit', sans-serif" font-weight="400" font-size="26" letter-spacing="14">
+    AURA
+  </text>
+</svg>

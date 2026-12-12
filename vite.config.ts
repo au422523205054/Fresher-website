@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     allowedHosts: [
-      'gathering-commit-dip-barbie.trycloudflare.com '
+      'holes-mate-chapters-buses.trycloudflare.com'
     ]
   }
 });
